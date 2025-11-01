@@ -1,0 +1,22 @@
+{
+  "Brand": "HP",
+  "Model": "Victus by HP Gaming Laptop 15-fa1xxx",
+  "CPU": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "Cores": "8",
+  "Threads": "12",
+  "BaseSpeed_MHz": "2100",
+  "RAM_GB": "16",
+  "RAM_Speed_MHz": "3200",
+  "RAM_Type": "DDR4",
+  "Storage": [
+    {
+      "Model": "PSENN512GA87FC0",
+      "Size_GB": 512.11,
+      "Type": "SSD"
+    }
+  ],
+  "GPU": "Intel(R) UHD Graphics, NVIDIA GeForce RTX 2050",
+  "Display_Resolution": "1920x1080",
+  "Screen_Size_inch": 15.6,
+  "OS": "Microsoft Windows 11 Home"
+}
