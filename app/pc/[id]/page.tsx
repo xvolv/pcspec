@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { notFound } from "next/navigation";
+import UploadForm from "./UploadForm";
 
 interface Specs {
   Brand: string;
@@ -33,6 +34,26 @@ export default async function PCPage({ params }: { params: any }) {
   if (!fs.existsSync(filePath)) return notFound();
 
   const specs: Specs = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+
+  // read uploaded images (if any)
+  const uploadsDir = path.join(process.cwd(), "public", "uploads", id);
+  let images: string[] = [];
+  try {
+    if (fs.existsSync(uploadsDir)) {
+      images = fs.readdirSync(uploadsDir).filter((f) => {
+        const lower = f.toLowerCase();
+        return (
+          lower.endsWith(".png") ||
+          lower.endsWith(".jpg") ||
+          lower.endsWith(".jpeg") ||
+          lower.endsWith(".gif") ||
+          lower.endsWith(".webp")
+        );
+      });
+    }
+  } catch (e) {
+    images = [];
+  }
 
   return (
     <div
@@ -74,6 +95,50 @@ export default async function PCPage({ params }: { params: any }) {
           <strong>OS:</strong> {specs.OS}
         </li>
       </ul>
+
+      <h2 style={{ marginTop: 24 }}>Images</h2>
+      <UploadForm id={id} />
+
+      <div
+        style={{ display: "flex", gap: 12, marginTop: 12, flexWrap: "wrap" }}
+      >
+        {images.length === 0 ? (
+          <div style={{ color: "#ccc" }}>No images uploaded yet.</div>
+        ) : (
+          images.map((img) => (
+            <div
+              key={img}
+              style={{
+                width: 220,
+                background: "#111",
+                padding: 8,
+                borderRadius: 6,
+              }}
+            >
+              <img
+                src={`/uploads/${id}/${img}`}
+                alt={img}
+                style={{
+                  width: "100%",
+                  height: 140,
+                  objectFit: "cover",
+                  borderRadius: 4,
+                }}
+              />
+              <div
+                style={{
+                  color: "#999",
+                  fontSize: 12,
+                  marginTop: 6,
+                  wordBreak: "break-all",
+                }}
+              >
+                {img}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

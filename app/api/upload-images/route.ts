@@ -1,10 +1,6 @@
-import formidable from "formidable";
-import { IncomingMessage } from "http";
 import fs from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
-
-export const config = { api: { bodyParser: false } };
 
 export async function POST(req: Request) {
   const url = new URL(req.url);
@@ -15,29 +11,39 @@ export async function POST(req: Request) {
   const uploadDir = path.join(process.cwd(), "public", "uploads", pc_id);
   fs.mkdirSync(uploadDir, { recursive: true });
 
-  const form = new formidable.IncomingForm({ multiples: true, uploadDir });
+  try {
+    // Use the Web Request formData() API available in Next.js app routes
+    const formData = await req.formData();
+    const files = formData.getAll("images");
+    if (!files || files.length === 0)
+      return NextResponse.json(
+        { error: "No images uploaded" },
+        { status: 400 }
+      );
 
-  return new Promise((resolve) => {
-    form.parse(
-      req as unknown as IncomingMessage,
-      (err: any, _fields: formidable.Fields, files: formidable.Files) => {
-        if (err)
-          return resolve(
-            NextResponse.json({ error: err.message }, { status: 500 })
-          );
+    const uploadedFiles: string[] = [];
+    for (const f of files) {
+      // f is a File (web File/Blob)
+      // Try to get original filename if available
+      // @ts-ignore
+      const originalName = (f as any).name || "unknown";
+      const safeName = `${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}-${originalName}`;
 
-        const imgs = files?.images;
-        if (!imgs)
-          return resolve(
-            NextResponse.json({ error: "No images uploaded" }, { status: 400 })
-          );
+      // convert to buffer and write to disk
+      // @ts-ignore
+      const arrayBuffer = await (f as any).arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      fs.writeFileSync(path.join(uploadDir, safeName), buffer);
+      uploadedFiles.push(safeName);
+    }
 
-        const uploadedFiles = Array.isArray(imgs)
-          ? imgs.map((f: any) => f.newFilename)
-          : [(imgs as any).newFilename];
-
-        resolve(NextResponse.json({ status: "ok", uploadedFiles }));
-      }
+    return NextResponse.json({ status: "ok", uploadedFiles });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: String(err?.message || err) },
+      { status: 500 }
     );
-  });
+  }
 }
